@@ -12,7 +12,9 @@ import {
   Clock,
   HelpCircle,
   Play,
-  Pause
+  Pause,
+  Database,
+  Cloud
 } from 'lucide-react';
 
 import { IS_STANDALONE } from '../api';
@@ -40,7 +42,8 @@ export default function HeaderToolbar({
   onToggleSimulation,
   onOpenMarketInfo,
   secondsUntilRefresh = 60,
-  liveSyncStatus = null
+  liveSyncStatus = null,
+  cloudDbStatus = { connected: false, checked: false }
 }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -194,6 +197,27 @@ export default function HeaderToolbar({
             {isOnline
               ? (marketStatus?.isClosed ? `Close Sync: ${secondsUntilRefresh}s` : `Live Feed: ${secondsUntilRefresh}s`)
               : (isFallback ? `Retry Sync: ${secondsUntilRefresh}s` : `Syncing: ${secondsUntilRefresh}s`)}
+          </span>
+        </div>
+
+        {/* PostgreSQL Database Cross-Device Synchronization Indicator */}
+        <div style={{
+          background: cloudDbStatus.connected ? 'rgba(16, 185, 129, 0.08)' : 'rgba(245, 158, 11, 0.08)',
+          border: `1px solid ${cloudDbStatus.connected ? 'rgba(16, 185, 129, 0.25)' : 'rgba(245, 158, 11, 0.3)'}`,
+          borderRadius: 8,
+          padding: '0.35rem 0.65rem',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '0.45rem',
+          fontSize: '0.72rem',
+          color: cloudDbStatus.connected ? 'var(--accent-emerald)' : '#fbbf24',
+          cursor: 'default'
+        }} title={cloudDbStatus.connected 
+          ? "Database (PostgreSQL localhost:5432): Connected & Realtime Synced across all tabs and devices." 
+          : "Database not connected. Storing in local cache."}>
+          <Database size={12} color={cloudDbStatus.connected ? 'var(--accent-emerald)' : '#fbbf24'} />
+          <span style={{ fontWeight: 600 }}>
+            {cloudDbStatus.connected ? 'PostgreSQL DB: Synced' : 'Local Cache Only'}
           </span>
         </div>
 

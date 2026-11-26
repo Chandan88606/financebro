@@ -45,6 +45,7 @@ export default function App() {
   const [foPositionsCount, setFoPositionsCount] = useState(0);
 
   const [wsConnected, setWsConnected] = useState(false);
+  const [cloudDbStatus, setCloudDbStatus] = useState({ connected: false, checked: false });
   const wsRef = useRef(null);
 
   // Real-Time Live Quote & Chart Refresh State (5s during NSE open, 30s when closed)
@@ -156,7 +157,10 @@ export default function App() {
     // Supabase Real-Time Cross-Device Sync Listener
     const realtimeChannel = supabaseDb.subscribeToChanges(async (table) => {
       console.log(`[Supabase Realtime] Event on ${table}, syncing cloud state...`);
-      await api.syncFromSupabase(true);
+      const syncRes = await api.syncFromSupabase(true);
+      if (syncRes && typeof syncRes.connected === 'boolean') {
+        setCloudDbStatus({ connected: syncRes.connected, checked: true });
+      }
       await refreshPortfolio();
     });
 
@@ -173,7 +177,10 @@ export default function App() {
   const loadInitialData = async () => {
     try {
       setLoadingStocks(true);
-      await api.syncFromSupabase();
+      const syncRes = await api.syncFromSupabase();
+      if (syncRes && typeof syncRes.connected === 'boolean') {
+        setCloudDbStatus({ connected: syncRes.connected, checked: true });
+      }
       const [cfgRes, stocksRes, portRes, logsRes, foPosRes] = await Promise.all([
         api.getConfig(),
         api.getStocks(),
@@ -407,7 +414,10 @@ export default function App() {
 
   const refreshPortfolio = async () => {
     try {
-      await api.syncFromSupabase();
+      const syncRes = await api.syncFromSupabase();
+      if (syncRes && typeof syncRes.connected === 'boolean') {
+        setCloudDbStatus(prev => ({ ...prev, connected: syncRes.connected, checked: true }));
+      }
       const [portRes, logsRes, foPosRes] = await Promise.all([
         api.getPortfolio(),
         api.getLogs(),
@@ -503,6 +513,7 @@ export default function App() {
         onOpenMarketInfo={() => setIsMarketModalOpen(true)}
         secondsUntilRefresh={secondsUntilRefresh}
         liveSyncStatus={liveSyncStatus}
+        cloudDbStatus={cloudDbStatus}
       />
 
       {/* Main Grid Workspace with HashRouter Routes */}

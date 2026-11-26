@@ -8,6 +8,38 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 3000,
     proxy: {
+      '/api/portfolio': {
+        target: 'http://localhost:5001',
+        changeOrigin: true
+      },
+      '/api/positions': {
+        target: 'http://localhost:5001',
+        changeOrigin: true
+      },
+      '/api/trades': {
+        target: 'http://localhost:5001',
+        changeOrigin: true
+      },
+      '/api/rules': {
+        target: 'http://localhost:5001',
+        changeOrigin: true
+      },
+      '/api/fo-positions': {
+        target: 'http://localhost:5001',
+        changeOrigin: true
+      },
+      '/api/fo-history': {
+        target: 'http://localhost:5001',
+        changeOrigin: true
+      },
+      '/api/health': {
+        target: 'http://localhost:5001',
+        changeOrigin: true
+      },
+      '/ws': {
+        target: 'ws://localhost:5001',
+        ws: true
+      },
       '/api/yahoo2': {
         target: 'https://query2.finance.yahoo.com',
         changeOrigin: true,
@@ -36,6 +68,38 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 3000,
     proxy: {
+      '/api/portfolio': {
+        target: 'http://localhost:5001',
+        changeOrigin: true
+      },
+      '/api/positions': {
+        target: 'http://localhost:5001',
+        changeOrigin: true
+      },
+      '/api/trades': {
+        target: 'http://localhost:5001',
+        changeOrigin: true
+      },
+      '/api/rules': {
+        target: 'http://localhost:5001',
+        changeOrigin: true
+      },
+      '/api/fo-positions': {
+        target: 'http://localhost:5001',
+        changeOrigin: true
+      },
+      '/api/fo-history': {
+        target: 'http://localhost:5001',
+        changeOrigin: true
+      },
+      '/api/health': {
+        target: 'http://localhost:5001',
+        changeOrigin: true
+      },
+      '/ws': {
+        target: 'ws://localhost:5001',
+        ws: true
+      },
       '/api/yahoo2': {
         target: 'https://query2.finance.yahoo.com',
         changeOrigin: true,
