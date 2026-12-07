@@ -69,7 +69,8 @@ export const DEFAULT_RULES = {
     trailing_stop_enabled: true,
     trailing_stop_pct: 2.5,
     breakeven_lock_pct: 3.0,
-    max_portfolio_risk_pct: 2.0
+    max_portfolio_risk_pct: 2.0,
+    auto_exit_enabled: false
   },
   filters: {
     min_volume: 500000,

@@ -154,12 +154,19 @@ export default function App() {
       setupWebSocket();
     }
 
-    // Supabase Real-Time Cross-Device Sync Listener
+    // Supabase / PostgreSQL Real-Time Cross-Device Sync Listener
     const realtimeChannel = supabaseDb.subscribeToChanges(async (table) => {
       console.log(`[Supabase Realtime] Event on ${table}, syncing cloud state...`);
       const syncRes = await api.syncFromSupabase(true);
       if (syncRes && typeof syncRes.connected === 'boolean') {
         setCloudDbStatus({ connected: syncRes.connected, checked: true });
+      }
+      if (table === 'rules') {
+        const cfgRes = await api.getConfig();
+        if (cfgRes?.rules) {
+          setRules(cfgRes.rules);
+          setAutoExit(Boolean(cfgRes.rules?.risk?.auto_exit_enabled));
+        }
       }
       await refreshPortfolio();
     });
@@ -190,6 +197,7 @@ export default function App() {
       ]);
 
       setRules(cfgRes.rules);
+      setAutoExit(Boolean(cfgRes.rules?.risk?.auto_exit_enabled));
       setStocks(stocksRes.stocks || []);
       setPortfolio(portRes);
       setWalletBalance(portRes.wallet_balance || 100000.0);
@@ -466,7 +474,26 @@ export default function App() {
   const handleResetRules = async () => {
     const res = await api.resetConfig();
     setRules(res.rules);
+    setAutoExit(Boolean(res.rules?.risk?.auto_exit_enabled));
     await refreshStocks();
+  };
+
+  const handleToggleAutoExit = async (enabled) => {
+    setAutoExit(enabled);
+    try {
+      const currentRules = rules || (await api.getConfig()).rules || {};
+      const updatedRules = {
+        ...currentRules,
+        risk: {
+          ...(currentRules.risk || {}),
+          auto_exit_enabled: enabled
+        }
+      };
+      const res = await api.updateConfig(updatedRules);
+      setRules(res.rules);
+    } catch (err) {
+      console.error("Failed to save Auto-Exit state:", err);
+    }
   };
 
   const handleUpdateWalletBalance = async (newBalance) => {
@@ -503,7 +530,7 @@ export default function App() {
         filterAffordable={filterAffordable}
         onToggleAffordable={setFilterAffordable}
         autoExit={autoExit}
-        onToggleAutoExit={setAutoExit}
+        onToggleAutoExit={handleToggleAutoExit}
         onOpenRules={() => setIsRulesOpen(true)}
         onRefreshStocks={refreshStocks}
         loadingStocks={loadingStocks}
